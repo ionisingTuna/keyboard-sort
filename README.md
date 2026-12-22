@@ -3,6 +3,12 @@
 Put the sound check before doors open. Move a cue by keyboard, mouse or touch, and keep your place while the list changes.
 ![Keyboard focus stays on the Sound check button after it moves to the top.](demo.png)
 
+## What this proves
+
+![Keyboard Sort demo](demo.png)
+
+Accessibility in practice: stable focus, native buttons, boundary handling and live position announcements, covered by browser tests.
+
 ```sh
 npm ci
 npm run dev
