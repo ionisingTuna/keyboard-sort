@@ -34,3 +34,24 @@ npm run build:storybook
 ```
 
 The browser tests check keyboard activation, exact status text, focus after movement, a pointer action, the boundary, and reset. To check spoken output with your screen reader, repeat the first two steps above. Hear the button name before activating the action and the position afterwards. On NVDA, Tab to the button before pressing Space; on VoiceOver, use the normal control interaction and activation commands. Spoken phrasing and order can vary by browser and screen reader. The automated checks do not test audio output from assistive technology.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Browser demo or Storybook story"] --> B["sortable.tsx: SortableList"]
+    C["Native Move Up and Move Down buttons"] --> B
+    B --> D["React state: cue order"]
+    D --> E["Stable cue IDs: restore focus to the same action"]
+    D --> F["Persistent status region: announce position"]
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Node 20.19+ or 22.12+"] --> B["npm ci"]
+    B --> C["npm run dev: browser demo"]
+    B --> D["npm run storybook: component stories"]
+    B --> E["Install Playwright Chromium, then npm test"]
+```
