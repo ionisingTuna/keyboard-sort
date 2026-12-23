@@ -1,5 +1,7 @@
 # Keyboard Sort
 
+[Watch the 8 second promo](promo/promo.mp4)
+
 Put the sound check before doors open. Move a cue by keyboard, mouse or touch, and keep your place while the list changes.
 ![Keyboard focus stays on the Sound check button after it moves to the top.](demo.png)
 
