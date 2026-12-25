@@ -28,3 +28,24 @@ test('pointer movement, boundaries, and reset', async ({ page }) => {
   await expect(page.getByRole('listitem').first()).toContainText('Doors open');
   await expect(page.getByRole('status')).toHaveText('Original order restored.');
 });
+
+
+test('undo restores only the last move, announces it and focuses the moved cue', async ({ page }) => {
+  await page.goto('/');
+  const down = page.getByRole('button', { name: 'Move Doors open down' });
+  const undo = page.getByRole('button', { name: 'Undo move' });
+  await expect(undo).toBeDisabled();
+  await down.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('listitem').nth(2)).toContainText('Doors open');
+  await undo.focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('listitem').nth(1)).toContainText('Doors open');
+  await expect(page.getByRole('status')).toHaveText('Undid move. Doors open is back at position 2 of 5.');
+  await expect(down).toBeFocused();
+  await expect(undo).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Reset order' }).click();
+  await expect(undo).toBeDisabled();
+});

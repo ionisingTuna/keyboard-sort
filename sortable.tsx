@@ -15,6 +15,7 @@ export const runOfShow: Item[] = [
 // initialItems is used on mount. Item IDs must be unique and stable.
 export function SortableList({ initialItems }: { initialItems: readonly Item[] }) {
   const [items, setItems] = useState(() => [...initialItems]);
+  const [lastMove, setLastMove] = useState<{ items: Item[]; index: number; direction: Direction } | null>(null);
   const [status, setStatus] = useState({ text: '', change: 0 });
   const target = useRef<{ id: string; direction: Direction } | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -36,11 +37,23 @@ export function SortableList({ initialItems }: { initialItems: readonly Item[] }
     const reordered = [...items];
     [reordered[index], reordered[next]] = [reordered[next], reordered[index]];
     target.current = { id: item.id, direction };
+    setLastMove({ items, index, direction });
     setItems(reordered);
     setStatus(({ change }) => ({ change: change + 1, text: `${item.label} moved to position ${next + 1} of ${items.length}.` }));
   }
 
+  function undo() {
+    if (!lastMove) return;
+    const { items: previous, index, direction } = lastMove;
+    const item = previous[index];
+    target.current = { id: item.id, direction };
+    setItems(previous);
+    setLastMove(null);
+    setStatus(({ change }) => ({ change: change + 1, text: `Undid move. ${item.label} is back at position ${index + 1} of ${previous.length}.` }));
+  }
+
   function reset() {
+    setLastMove(null);
     setItems([...initialItems]);
     setStatus(({ change }) => ({ change: change + 1, text: 'Original order restored.' }));
   }
@@ -65,12 +78,16 @@ export function SortableList({ initialItems }: { initialItems: readonly Item[] }
       </li>)}
     </ol> : <p className="empty">No cues to sort.</p>}
     <div className="board-footer"><p role="status" aria-atomic="true" className="status"><span key={status.change}>{status.text}</span></p>
-      <button className="reset" type="button" onClick={reset}>Reset order</button></div>
+      <div className="board-actions">
+        <button className="reset" type="button" aria-disabled={!lastMove || undefined} onClick={undo}>Undo move</button>
+        <button className="reset" type="button" onClick={reset}>Reset order</button>
+      </div>
+    </div>
   </section>;
 }
 
 export function Demo() {
-  return <main className="page"><header className="hero"><div className="eyebrow">COMPONENT STUDY / 01 <span>V0.1.0</span></div>
+  return <main className="page"><header className="hero"><div className="eyebrow">COMPONENT STUDY / 01 <span>V0.1.1</span></div>
     <h1>Keyboard Sort</h1><p>Put the show cues in order without touching a mouse.</p></header>
     <SortableList initialItems={runOfShow} />
     <footer className="note">NATIVE BUTTONS <span aria-hidden="true">/</span> STABLE FOCUS <span aria-hidden="true">/</span> LIVE STATUS</footer>
